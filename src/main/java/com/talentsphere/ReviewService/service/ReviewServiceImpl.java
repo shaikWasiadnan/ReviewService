@@ -1,7 +1,9 @@
 package com.talentsphere.ReviewService.service;
 
+import com.talentsphere.ReviewService.dto.CompanyDTO;
 import com.talentsphere.ReviewService.entity.Review;
 import com.talentsphere.ReviewService.exceptions.ReviewNotFoundException;
+import com.talentsphere.ReviewService.external.CompanyClient;
 import com.talentsphere.ReviewService.repository.ReviewRepository;
 import org.springframework.stereotype.Service;
 
@@ -11,20 +13,28 @@ import java.util.List;
 
 public class ReviewServiceImpl implements ReviewService{
     private ReviewRepository repo;
-    public ReviewServiceImpl(ReviewRepository repo){
+    private CompanyClient companyClient;
+    public ReviewServiceImpl(ReviewRepository repo,CompanyClient companyClient){
         this.repo=repo;
+        this.companyClient=companyClient;
     }
 
     @Override
     public boolean createReview(Long companyId, Review review) {
-       if(companyId != null && review != null){
-           review.setCompanyId(companyId);
-           repo.save(review);
-           return true;
-       }
-       else{
-           return false;
-       }
+        CompanyDTO company = companyClient.getCompany(companyId);
+        try{
+            if(company != null && review !=null){
+                review.setCompanyId(companyId);
+                repo.save(review);
+                return true;
+            }
+            else{
+                return false;
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
     }
 
     @Override
